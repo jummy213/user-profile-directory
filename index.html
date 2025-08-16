@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Profile Directory</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-pink-200 text-blue-900 transition-colors duration-300">
+  <div class="flex justify-between items-center p-4">
+    <h1 class="text-4xl font-bold">User Profile Directory</h1>
+    
+    <button id="darkToggle" class="px-2 py-1 bg-gray-500 text-pink rounded">
+      🌙 Dark Mode
+    </button>
+  </div>
+
+<div class="bg-pink-100 dark:bg-gray-600 shadow-md rounded-lg p-4 m-4">
+  <h2 class="text-lg font-semibold mb-3"></h2>
+  <div class="flex flex-wrap gap-4">
+    
+    <input 
+      type="text" 
+      id="searchInput" 
+      placeholder="🔍 Search users by name or username" 
+      class="flex-1 min-w-[400px] p-2 border rounded"
+    />
+
+    
+    <select id="cityFilter" class="flex-1 min-w-[100px] p-2 border rounded">
+      <option value="">🌆 Filter by City</option>
+      <option value="">🏢 Filter by Company</option>
+    </select>
+
+ 
+  <!-- User Cards -->
+  <div id="user-container" class="grid gap-6 sm:grid-cols-2 md:grid-cols-3">
+    <p id="loading" class="col-span-full text-center text-gray-500">Loading users.....</p>
+  </div>
+  
+  <script>
+    const container = document.getElementById("user-container");
+    const loadingText = document.getElementById("loading");
+    const searchInput = document.getElementById("searchInput");
+    const filterSelect =document.getElementById("filterSelect");
+    const citySelect = document.getElementById("citySelect");
+    const companySelect = document.getElementById("companySelect");
+    let allusers = [];
+
+    // Render users as cards
+    function renderUsers(users) {
+      container.innerHTML = ""; 
+
+
+      if (users.length === 0) {
+        container.innerHTML = '<p class="col-span-full text-center text-gra-500">No users found</p>';
+        return;
+      }
+
+      users.forEach(user => {
+        const card = document.createElement("div");
+        card.className = "bg-pink-100 shadow-md rounded-lg p-4";
+
+        function applyCityFilter() {
+          const selectedCity = filterSelect.value;
+
+          const filtered = allUsers.filter(user =>
+            selectedCity === "" || user.address.city === selectedCity
+          );
+          renderUsers(filtered);
+        }
+
+        function applyCompanyFilter() {
+    const selectedCompany = companySelect.value;
+
+    const filtered = allUsers.filter(user =>
+      selectedCompany === "" || user.company.name === selectedCompany
+    );
+
+    renderUsers(filtered);
+  }
+
+
+        card.innerHTML = `
+          <h2 class="text-xl font-semibold">${user.name}</h2>
+          <p>Email: ${user.email}</p>
+          <p>Company: ${user.company.name}</p>
+          <p>City: ${user.address.city}</p>
+
+          <button class="mt-2 text-blue-500 underline text-sm">View More</button>
+          <div class="mt-2 hidden">
+            <p>Phone: ${user.phone}</p>
+            <p>Website: ${user.website}</p>
+          </div>
+        `;
+
+        const button = card.querySelector("button");
+        const details = card.querySelector("div");
+
+        button.addEventListener("click", () => {
+          details.classList.toggle("hidden");
+          button.textContent = details.classList.contains("hidden")
+            ? "View More"
+            : "Hide Details";
+        });
+
+        container.appendChild(card);
+      });
+    }
+
+    
+    fetch("https://jsonplaceholder.typicode.com/users")
+      .then(res => res.json())
+      .then(users => {
+        loadingText.remove();
+        renderUsers(users);
+      })
+      .catch(err => {
+        loadingText.textContent = "❌ Error loading users";
+        console.error("Fetch error:", err);
+      });
+
+      fetch("https://jsonplaceholder.typicode.com/users")
+         .then(res => res.json())
+         .then(users => {
+          allUsers = users;
+          renderUsers(allUsers)
+
+          const cities = [...new Set(users.map(u => u.address.city))];
+          cities.forEach(city => {
+            const option = document.createElement("option");
+          });
+         });
+         filterSelect.addEventListener("change")
+         fetch("https://jsonplaceholder.typicode.com/users")
+    .then(res => res.json())
+    .then(users => {
+      allUsers = users;
+      renderUsers(allUsers);
+
+      
+      const companies = [...new Set(users.map(u => u.company.name))];
+      companies.forEach(company => {
+        const option = document.createElement("option");
+        option.value = company;
+        option.textContent = company;
+        companySelect.appendChild(option);
+      });
+    });
+
+  companySelect.addEventListener("change", applyCompanyFilter);   
+  </script>
+</body>
+</html>
